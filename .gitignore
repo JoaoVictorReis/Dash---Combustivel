@@ -2,3 +2,4 @@ DATA/RAW/*.csv
 DATA/PROCESSED/*.csv
 
 src/__pycache__/
+src/baixando.py

@@ -1,11 +1,43 @@
 from pathlib import Path
 import pandas as pd
 import numpy as np
-
+import requests
 RAIZ = Path(__file__).resolve().parent.parent
 DIR_RAW= RAIZ / "DATA" / "RAW"
 DIR_PROCESS= RAIZ / "DATA" / "PROCESSED"
 
+COLUNAS_ESPERADAS = {
+    "Regiao - Sigla": "regiao",
+    "Estado - Sigla": "estado",
+    "Municipio": "municipio",
+    "Produto": "produto",
+    "Data da Coleta": "data_coleta",
+    "Valor de Venda": "preco_venda",
+    "Unidade de Medida": "unidade",
+    "Bandeira": "bandeira",
+}
+
+def ler_arquivo_csv(caminho: Path):
+
+    extensao = caminho.suffix.lower()
+    if extensao == ".csv":
+        df.read_csv(caminho, 
+                    encoding="latin1",
+                    sep=",",
+                    decimal="."
+                    )
+#se for um arquivo excel, converta para csv e leia o csv gerado, para padronizar o processo de leitura.
+    elif extensao == ".xlsx":    
+        df = pd.read_excel(caminho)
+        df.to_csv(caminho.with_suffix(".csv"), index=False, encoding="latin1")
+        df = pd.read_csv(caminho.with_suffix(".csv"), encoding="latin1", sep=",", decimal=".")
+
+#Crie um dict com chave e valor para cada coluna esperada se ela existir dentro do df baixado
+    colunas_presentes = {k: v for k, v in COLUNAS_ESPERADAS.items() if k in df.columns}
+    df = df[list(colunas_presentes.keys())].rename(columns=colunas_presentes)
+#renomeie as colunas do df para os nomes padronizados, utilizando o dict criado acima
+    return df
+    
 
 
 def gerar_dados_exemplo(n_linhas: int = 5000, seed: int = 42) -> pd.DataFrame:
